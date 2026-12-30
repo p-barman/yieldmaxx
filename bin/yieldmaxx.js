@@ -8,6 +8,7 @@ const HELP = `yieldmaxx: pricing manager for Surplus Intelligence sellers
 
 Usage
   yieldmaxx report [--json] [--post]   Read-only report. Changes nothing, saves nothing.
+                   [--details]         Add the reason for every line.
   yieldmaxx propose [--post]           Report, and save each recommended change as an item with an id.
   yieldmaxx items [--all]              List open and recently applied items.
   yieldmaxx apply <id...>              Apply items you approve. This changes live offers.
@@ -54,12 +55,12 @@ async function main(argv) {
 
   switch (command) {
     case 'report': {
-      const { report, text } = await runReport(cfg, { post });
+      const { report, text } = await runReport(cfg, { post, details: flags.has('--details') });
       process.stdout.write(flags.has('--json') ? `${JSON.stringify({ summary: report.summary, keyFindings: report.keyFindings, recommendations: report.recommendations, notes: report.notes }, null, 2)}\n` : `${text}\n`);
       return 0;
     }
     case 'propose': {
-      const { text, added } = await runReport(cfg, { save: true, post });
+      const { text, added } = await runReport(cfg, { save: true, post, details: flags.has('--details') });
       process.stdout.write(`${text}\n\n${added.length} new item(s) saved. Nothing was changed. Apply with: yieldmaxx apply <id>\n`);
       return 0;
     }

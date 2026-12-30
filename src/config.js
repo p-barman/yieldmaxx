@@ -8,6 +8,8 @@ export const DEFAULTS = Object.freeze({
   maxDiscountPct: 30,
   // Kept between a price and its break-even.
   safetyMarginPct: 2,
+  // Input tokens per output token, used to weigh input and output prices when cost is given per 1M tokens.
+  inputTokensPerOutputToken: 3,
   // Largest change one recommendation may make (a loss is the exception: it goes straight to the floor).
   maxStepPct: 5,
   // "Leaving money": fires when you are cheaper than the next healthy offer by more than this.
@@ -30,7 +32,7 @@ export const DEFAULTS = Object.freeze({
   autopilot: { enabled: false, rules: [] },
 });
 
-const NUMERIC = ['minDiscountPct', 'maxDiscountPct', 'safetyMarginPct', 'maxStepPct', 'raiseGapPct', 'undercutPct', 'minRequests7d', 'cooldownHours', 'maxItems', 'concurrency'];
+const NUMERIC = ['minDiscountPct', 'maxDiscountPct', 'safetyMarginPct', 'maxStepPct', 'raiseGapPct', 'undercutPct', 'minRequests7d', 'cooldownHours', 'maxItems', 'concurrency', 'inputTokensPerOutputToken'];
 
 /** Load `.env` from the working directory if there is one. Values already in the environment win. */
 export function loadDotEnv(cwd = process.cwd()) {
@@ -57,6 +59,7 @@ export function validateConfig(cfg) {
     const kinds = ['discountOffListPct', 'costPer1m', 'credits'].filter((k) => c[k] !== undefined);
     if (kinds.length !== 1) throw new Error(`config: costs[${i}] needs exactly one of discountOffListPct, costPer1m, credits`);
     if (c.discountOffListPct !== undefined && !(c.discountOffListPct >= 0 && c.discountOffListPct < 100)) throw new Error(`config: costs[${i}].discountOffListPct must be from 0 to below 100`);
+    if (c.list !== undefined && (c.list !== 'openrouter' || c.discountOffListPct === undefined)) throw new Error(`config: costs[${i}].list may only be "openrouter", on a discountOffListPct entry`);
     if (c.costPer1m !== undefined && !(c.costPer1m.input >= 0 && c.costPer1m.output >= 0)) throw new Error(`config: costs[${i}].costPer1m needs input and output in USD`);
   });
   return cfg;

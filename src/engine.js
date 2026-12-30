@@ -3,6 +3,7 @@ import { mapLimit, redact } from './http.js';
 import { SurplusClient, normalizeOffer } from './surplus.js';
 import { marketView } from './market.js';
 import { resolveCost } from './cost.js';
+import { openRouterPrices } from './lists.js';
 import { recommend, rank } from './rules.js';
 import { falBill } from './billing/fal.js';
 import { wavespeedBill } from './billing/wavespeed.js';
@@ -38,11 +39,19 @@ export async function buildReport(cfg, deps = {}) {
       books.set(model, null);
     }
   });
+  const lists = {};
+  if (cfg.costs.some((c) => c.list === 'openrouter')) {
+    try {
+      lists.openrouter = await openRouterPrices({ fetchImpl: deps.fetchImpl });
+    } catch (err) {
+      notes.push(`OpenRouter prices could not be read (${redact(err.message)}); those costs fall back to the Surplus reference price.`);
+    }
+  }
   if (bookFailures) notes.push(`${bookFailures} of ${models.length} order books could not be read; those offers get no market comparison.`);
 
   const rows = active.map((offer) => {
     const market = marketView(books.get(offer.model) ?? null, ownIds, offer);
-    const cost = resolveCost(offer, market, cfg, feeBps);
+    const cost = resolveCost(offer, market, cfg, feeBps, lists);
     const recommendation = recommend(offer, cost, market, cfg, { now, recentlyChanged: deps.recentlyChanged?.has(offer.id) === true });
     return { offer, market, cost, recommendation };
   });

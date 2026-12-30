@@ -11,7 +11,7 @@ import { postToDiscord } from './discord.js';
 const clientFor = (cfg, deps) => deps.client ?? new SurplusClient({ apiUrl: cfg.apiUrl, sellerKey: requireSellerKey(cfg), fetchImpl: deps.fetchImpl });
 
 /** Read-only. Saves nothing unless `save` is set, and never changes an offer. */
-export async function runReport(cfg, { save = false, post = false, ...deps } = {}) {
+export async function runReport(cfg, { save = false, post = false, details = false, ...deps } = {}) {
   const now = deps.now ?? Date.now();
   const client = clientFor(cfg, deps);
   const state = loadState(cfg.stateDir);
@@ -22,7 +22,7 @@ export async function runReport(cfg, { save = false, post = false, ...deps } = {
     saveState(cfg.stateDir, state, now);
   }
   const open = state.items.filter((i) => i.state === 'open');
-  const text = renderReport(report, open);
+  const text = renderReport(report, open, { details });
   if (post) await postToDiscord(cfg.discordWebhook, text, deps);
   return { report, text, added, open };
 }

@@ -136,13 +136,20 @@ test('cost: a discount off list becomes a break-even, and the seller fee moves i
   assert.equal(resolveCost(offer(), { known: false }, c, 0).floorPct, 18);
   assert.ok(resolveCost(offer(), { known: false }, c, 500).breakEvenPct < 20);
   assert.equal(resolveCost(offer({ provider: 'other' }), { known: false }, c, 0).kind, 'unknown');
+  // The provider bills OpenRouter's price, which is half the reference here: break-even moves from 20% to 60% off.
+  const viaList = { ...cfg, costs: [{ match: { provider: 'acme' }, discountOffListPct: 20, list: 'openrouter' }] };
+  const o2 = offer({ priceInputPer1m: null, priceOutputPer1m: null });
+  const ref = { known: true, refInputUsd: 2, refOutputUsd: 8 };
+  const lists = { openrouter: new Map([[o2.model.toLowerCase(), { input: 1, output: 4 }]]) };
+  assert.equal(resolveCost(o2, ref, viaList, 0, lists).breakEvenPct, 60);
+  assert.equal(resolveCost(o2, ref, viaList, 0, { openrouter: new Map() }).breakEvenPct, 20);
 });
 
-test('cost: a price per 1M uses the tighter of input and output', () => {
+test('cost: a price per 1M weighs input and output at the configured token mix', () => {
   const c = { ...cfg, costs: [{ match: { model: 'model-*' }, costPer1m: { input: 0.5, output: 4 } }] };
   const o = offer();
   const r = resolveCost(o, market([], o), c, 0);
-  assert.equal(r.breakEvenPct, 20); // input allows 50%, output only 20%
+  assert.equal(r.breakEvenPct, 31.25); // 3 input tokens per output token: cost 5.5 against a reference of 8
 });
 
 test('key loss: proposes a reprice only when the bill is above earnings and the window is clean', () => {

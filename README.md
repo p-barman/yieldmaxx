@@ -68,10 +68,18 @@ Put your cost in `yieldmaxx.config.json`. The first matching entry wins. Match o
 | Entry | Use it when | What yieldmaxx does with it |
 | --- | --- | --- |
 | `discountOffListPct` | You pay the provider's list price less a negotiated percentage | Break-even is that percentage, adjusted for the Surplus seller fee |
-| `costPer1m` | You know your cost per 1M input and output tokens in USD | Break-even is the tighter of the two against the model's reference price |
+| `costPer1m` | You know your cost per 1M input and output tokens in USD | Break-even weighs input and output at `inputTokensPerOutputToken` (default 3) against your offer's own prices |
 | `credits` | You hold prepaid or expiring credits, so the next token costs you nothing extra | No break-even. Your `maxDiscountPct` is the floor, and it warns when the balance will outlast the expiry |
 
-`discountOffListPct` assumes the Surplus reference price for the model equals your provider's list price. That holds for most models; where your provider's list is different, use `costPer1m`.
+`discountOffListPct` assumes the Surplus reference price for the model equals your provider's list price. That is not always true: the reference is often the model maker's own list price, and a provider that resells OpenRouter bills OpenRouter's price, which can be far lower. Get this wrong and healthy offers show up as `LOSS`.
+
+If your provider bills OpenRouter's prices, say so. yieldmaxx then reads the public OpenRouter price list (no key is sent) and works your cost out from that:
+
+```json
+{ "match": { "provider": "fal" }, "discountOffListPct": 15, "list": "openrouter" }
+```
+
+A model that OpenRouter does not list falls back to the reference price. For anything else, use `costPer1m`.
 
 ## The rules
 
