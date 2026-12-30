@@ -9,7 +9,6 @@ import { falBill } from './billing/fal.js';
 import { wavespeedBill } from './billing/wavespeed.js';
 import { keyLoss } from './billing/keyloss.js';
 
-const WEEK = 7 * 86_400_000;
 
 /**
  * Read everything, change nothing: your offers, the order book of each model you sell, and (when configured)
@@ -59,9 +58,12 @@ export async function buildReport(cfg, deps = {}) {
   // Provider bills, when the seller has set them up. A failure here never blocks the rest of the report.
   const keyFindings = [];
   const keyRecs = [];
+  // Surplus counts "7 days" of earnings as today plus the six UTC days before it, so the bill must cover exactly that.
+  // A rolling 168 hours, rounded by the provider to whole days, would compare eight days of bill with seven of sales.
+  const billFrom = Math.floor(now / 86_400_000) * 86_400_000 - 6 * 86_400_000;
   const readers = [
-    ['fal', cfg.falBillingKey, (billingKey) => falBill({ billingKey, fromMs: now - WEEK, toMs: now, fetchImpl: deps.fetchImpl })],
-    ['wavespeed', cfg.wavespeedBillingKey, (billingKey) => wavespeedBill({ billingKey, fromMs: now - WEEK, toMs: now, cacheFile: path.join(cfg.stateDir, 'wavespeed-bill.json'), fetchImpl: deps.fetchImpl, now })],
+    ['fal', cfg.falBillingKey, (billingKey) => falBill({ billingKey, fromMs: billFrom, toMs: now, fetchImpl: deps.fetchImpl })],
+    ['wavespeed', cfg.wavespeedBillingKey, (billingKey) => wavespeedBill({ billingKey, fromMs: billFrom, toMs: now, cacheFile: path.join(cfg.stateDir, 'wavespeed-bill.json'), fetchImpl: deps.fetchImpl, now })],
   ];
   for (const [provider, billingKey, read] of readers) {
     const keyNames = cfg.billing?.[provider]?.keyNames;
