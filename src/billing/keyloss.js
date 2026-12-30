@@ -26,6 +26,11 @@ export function keyLoss(provider, bill, keyNames, offers, cfg, now) {
     const mine = offers.filter((o) => o.provider === provider && o.keyHint === hint);
     const sales = mine.reduce((s, o) => s + o.earned7dUsd, 0);
     const requests = mine.reduce((s, o) => s + o.requests7d, 0);
+    if (!mine.length) {
+      // The key is in the config but no offer on this account uses it: comparing its bill with $0 would be a false loss.
+      findings.push({ provider, keyHint: hint, billedUsd: round2(cost), earnedUsd: null, netUsd: null, requests7d: 0, confidence: 'measured', note: 'No offer on this account uses this key, so its bill is not compared. Check the last four characters in keyNames.' });
+      continue;
+    }
     const finding = { provider, keyHint: hint, billedUsd: round2(cost), earnedUsd: round2(sales), netUsd: round2(sales - cost), requests7d: requests, confidence: 'measured', note: null };
     findings.push(finding);
     if (requests < cfg.minRequests7d || sales <= 0 || cost <= sales * 1.02) continue;
@@ -57,6 +62,7 @@ export function keyLoss(provider, bill, keyNames, offers, cfg, now) {
         fromPct: round2(o.discountPct),
         toPct: safe,
         weeklyUsd: round2((cost - sales) * (o.earned7dUsd / weight)),
+        earned7dUsd: round2(o.earned7dUsd),
         reason: `${provider} billed this key $${round2(cost)} in 7 days against $${round2(sales)} earned. Break-even for the key is ${round1(breakEven)}% off.`,
       });
     }

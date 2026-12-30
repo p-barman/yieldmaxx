@@ -33,6 +33,7 @@ function rec(offer, rule, fields) {
     fromPct: isNum(offer.discountPct) ? round2(offer.discountPct) : null,
     toPct: null,
     weeklyUsd: null,
+    earned7dUsd: round2(offer.earned7dUsd ?? 0),
     ...fields,
   };
 }
@@ -62,7 +63,7 @@ export function recommend(offer, cost, market, cfg, ctx = {}) {
   // 1. LOSS. The only rule that ignores the step limit and the cooldown: stopping a loss does not wait.
   if (cost.kind === 'reseller' && d > cost.breakEvenPct + 0.05) {
     const lossPerWeek = sales7 > 0 ? round2(sales7 * ((1 - cost.breakEvenPct / 100) / (1 - d / 100) - 1)) : 0;
-    const reason = `At ${round1(d)}% off you are below break-even (${round1(cost.breakEvenPct)}% off, ${cost.source}).`;
+    const reason = `At ${round1(d)}% off you are below break-even (${round1(cost.breakEvenPct)}% off, ${cost.source}).${sales7 > 0 ? '' : ' No sales in 7 days, so nothing lost yet; any sale at this price would lose money.'}`;
     if (cost.floorPct < cfg.minDiscountPct) {
       return rec(offer, 'LOSS', { action: 'pause', reason: `${reason} No discount in your allowed range covers cost.`, weeklyUsd: lossPerWeek || null });
     }
@@ -136,10 +137,10 @@ export function recommend(offer, cost, market, cfg, ctx = {}) {
   return null;
 }
 
-/** Rank by dollars at stake, then actionable before informational, and keep the top `maxItems`. */
+/** Changes before notes, then dollars at stake, then what the offer earned, and keep the top `maxItems`. */
 export function rank(recs, cfg) {
   const weight = (r) => (ACTIONABLE.includes(r.rule) && r.action !== 'none' ? 1 : 0);
   return [...recs]
-    .sort((a, b) => weight(b) - weight(a) || (b.weeklyUsd ?? 0) - (a.weeklyUsd ?? 0) || a.model.localeCompare(b.model))
+    .sort((a, b) => weight(b) - weight(a) || (b.weeklyUsd ?? 0) - (a.weeklyUsd ?? 0) || (b.earned7dUsd ?? 0) - (a.earned7dUsd ?? 0) || a.model.localeCompare(b.model))
     .slice(0, cfg.maxItems);
 }

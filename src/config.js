@@ -88,6 +88,8 @@ export function loadConfig({ cwd = process.cwd(), env = process.env } = {}) {
   return {
     ...cfg,
     configFile: fs.existsSync(file) ? file : null,
+    // Shown in the report header. Useful when you run more than one account into one channel.
+    label: String(env.YIELDMAXX_LABEL || fromFile.label || '').slice(0, 60) || null,
     apiUrl: (env.SURPLUS_API_URL || 'https://api.surplusintelligence.ai').replace(/\/+$/, ''),
     sellerKey: env.SURPLUS_SELLER_KEY || null,
     discordWebhook: env.YIELDMAXX_DISCORD_WEBHOOK || null,

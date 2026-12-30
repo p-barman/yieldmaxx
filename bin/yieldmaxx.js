@@ -22,6 +22,7 @@ Environment (or a local .env file, never committed)
   YIELDMAXX_DISCORD_WEBHOOK   optional. Where --post sends the report.
   FAL_BILLING_KEY             optional. Read-only billing key, for measured fal cost.
   WAVESPEED_BILLING_KEY       optional. Read-only billing key, for measured WaveSpeed cost.
+  YIELDMAXX_LABEL             optional. A name shown in the report header, for when you run several accounts.
   YIELDMAXX_CONFIG            optional. Path to the config file (default ./yieldmaxx.config.json).
   YIELDMAXX_HOME              optional. Where local state is kept (default ./.yieldmaxx).
 `;

@@ -67,6 +67,8 @@ test('report is read-only: no writes, no state file', async () => {
   assert.equal(fs.existsSync(cfg.stateDir), false);
   assert.deepEqual(report.recommendations.map((r) => r.rule).sort(), ['LEAVING_MONEY', 'OVERPRICED']);
   assert.match(text, /Yieldmaxx report/);
+  const labelled = await runReport({ ...cfg, label: 'Account A' }, { fetchImpl: api.fetchImpl, now: NOW });
+  assert.match(labelled.text, /Yieldmaxx report\*\* · Account A /);
   assert.ok(!text.includes(FAKE_KEY));
   assert.equal(api.seenAuth[0], `Bearer ${FAKE_KEY}`);
 });

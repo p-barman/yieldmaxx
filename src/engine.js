@@ -81,6 +81,7 @@ export async function buildReport(cfg, deps = {}) {
   const earned = active.reduce((s, o) => s + o.earned7dUsd, 0);
   const summary = {
     generatedAt: new Date(now).toISOString(),
+    label: cfg.label ?? null,
     offers: offers.length,
     active: active.length,
     unhealthy: active.filter((o) => !o.healthy).length,

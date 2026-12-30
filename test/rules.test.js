@@ -153,6 +153,11 @@ test('key loss: proposes a reprice only when the bill is above earnings and the 
   assert.deepEqual(hit.recs.map((r) => r.offerId), ['a']);
   assert.ok(hit.recs[0].toPct < 25);
 
+  const stranger = keyLoss('fal', { 'other-key': 300 }, { 'other-key': 'zzzz' }, offers, cfg, NOW);
+  assert.equal(stranger.findings[0].netUsd, null);
+  assert.match(stranger.findings[0].note, /No offer on this account/);
+  assert.equal(stranger.recs.length, 0);
+
   const fine = keyLoss('fal', { 'my-key': 90 }, { 'my-key': 'abcd' }, offers, cfg, NOW);
   assert.equal(fine.recs.length, 0);
 

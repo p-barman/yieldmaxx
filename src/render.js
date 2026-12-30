@@ -16,14 +16,15 @@ export function renderReport(report, items = []) {
   const s = report.summary;
   const idByOffer = new Map(items.map((i) => [i.offerId, i.id]));
   const out = [];
-  out.push(`**Yieldmaxx report** ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC`);
-  out.push(`${s.active} active offers on ${s.models} models, ${s.unhealthy} unhealthy. Last 7 days: ${usd(s.earned7dUsd)} earned, ${s.requests7d.toLocaleString('en-US')} requests${s.avgDiscountPctByDollars === null ? '' : `, average ${pct(s.avgDiscountPctByDollars)} off by dollars`}.`);
+  out.push(`**Yieldmaxx report**${s.label ? ` · ${s.label}` : ''} ${s.generatedAt.slice(0, 16).replace('T', ' ')} UTC`);
+  out.push(`${s.active} active offers on ${s.models} models, ${s.unhealthy} unhealthy. Last 7 days: ${usd(s.earned7dUsd)} earned, ${s.requests7d.toLocaleString('en-US')} requests${s.avgDiscountPctByDollars === null ? '' : s.avgDiscountPctByDollars < 0 ? `, sold on average ${pct(-s.avgDiscountPctByDollars)} above the reference by dollars` : `, average ${pct(s.avgDiscountPctByDollars)} off by dollars`}.`);
   out.push(`${s.noRequests7d} with no requests in 7 days, ${s.aboveReference} priced above the reference, ${s.cheapestOnModel} cheapest on their model. Cost known for ${s.costKnown} of ${s.active}.`);
 
   if (report.keyFindings.length) {
     out.push('', '**Measured cost by provider key (7 days)**');
     for (const f of report.keyFindings) {
-      out.push(`- ${f.provider} ..${f.keyHint}: billed ${usd(f.billedUsd)}, earned ${usd(f.earnedUsd)}, net ${f.netUsd < 0 ? '-' : '+'}${usd(Math.abs(f.netUsd))}${f.note ? `\n  ${f.note}` : ''}`);
+      const compared = f.netUsd === null ? '' : `, earned ${usd(f.earnedUsd)}, net ${f.netUsd < 0 ? '-' : '+'}${usd(Math.abs(f.netUsd))}`;
+      out.push(`- ${f.provider} ..${f.keyHint}: billed ${usd(f.billedUsd)}${compared}${f.note ? `\n  ${f.note}` : ''}`);
     }
   }
 

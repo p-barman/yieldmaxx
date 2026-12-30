@@ -139,6 +139,8 @@ Schedule your agent with the prompt in [`examples/routine-prompt.md`](examples/r
 
 Set `YIELDMAXX_DISCORD_WEBHOOK` to a channel webhook URL and add `--post` to `report`, `propose` or `autopilot`.
 
+Running more than one account into one channel? Set `YIELDMAXX_LABEL` (or `"label"` in the config) and each report says which account it is.
+
 A webhook can only post. It cannot read reactions, so approving a change happens in the CLI or through your agent, not in Discord.
 
 ## Measured cost (optional, experimental)
